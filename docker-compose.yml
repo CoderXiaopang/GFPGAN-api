@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  gfpgan:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: gfpgan
+    
+    # --- 变动在这里 ---
+    # 覆盖容器默认启动命令，确保执行你的 API 脚本
+    # 如果你的 API 需要参数，比如指定端口，可以在后面追加，例如: "python -u gfpgan_api.py --port 8000"
+    command: python -u gfpgan_api.py
+    
+    # 设置自动重启，保证服务稳定性 (除非手动停止，否则挂了自动拉起)
+    restart: unless-stopped
+    
+    # 对应 --ipc=host (PyTorch多进程数据加载必须)
+    ipc: host
+    
+    # 对应 -p 6004:8000 (Host:Container)
+    ports:
+      - "6004:8000"
+    
+    # 挂载目录
+    volumes:
+      - /home/duangang/workspace/GFPGAN:/workspace
+    
+    # GPU 配置
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['1']
+              capabilities: [gpu]
